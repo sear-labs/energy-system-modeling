@@ -48,6 +48,11 @@ ROOT = os.path.dirname(HERE)
 NB_ROOT = os.path.join(ROOT, "notebooks")
 
 KERNEL = "esm"
+# Notebooks that need a different environment. pyam-iamc caps numpy below 2.5,
+# and the esm environment that produced every other committed output has 2.5.3;
+# rather than move every notebook to a new numpy, the one that needs pyam runs
+# on its own kernel (2026-12-11). Its resolved set is requirements-lock-ar6.txt.
+KERNEL_FOR = {"graduate/ipcc_ar6_comparison.ipynb": "esm-ar6"}
 TIMEOUT = 900  # seconds per cell; the network-fetching notebooks are the slow ones
 
 
@@ -160,7 +165,8 @@ def run_one(path, inplace):
     client = NotebookClient(
         nb,
         timeout=TIMEOUT,
-        kernel_name=KERNEL,
+        kernel_name=KERNEL_FOR.get(
+            os.path.relpath(path, NB_ROOT).replace(os.sep, "/"), KERNEL),
         allow_errors=False,
         resources={"metadata": {"path": os.path.dirname(path)}},
     )

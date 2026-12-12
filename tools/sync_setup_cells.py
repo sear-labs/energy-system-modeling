@@ -68,7 +68,8 @@ COLAB_STOCK = {"pandas", "numpy", "matplotlib", "scipy", "networkx", "requests",
                "plotly", "ipywidgets", "openpyxl"}
 
 # import name -> distribution name
-DIST = {"gurobipy": "gurobipy", "pypsa": "pypsa", "pulp": "PuLP", "highspy": "highspy"}
+DIST = {"gurobipy": "gurobipy", "pypsa": "pypsa", "pulp": "PuLP", "highspy": "highspy",
+        "pyam": "pyam-iamc"}
 
 
 def pins_from_requirements():
