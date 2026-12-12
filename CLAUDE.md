@@ -23,7 +23,7 @@ Part 4 governs the boundary. Neither half gets to win on the other's territory.
 
 **[ENERGY_SERIES_PLAN.md](ENERGY_SERIES_PLAN.md) is the specification** and outranks this file on
 anything structural: the chapter mapping, the layout, the seven unwritten notebooks, the vendored
-data licences, and the six-session sequence. This file holds the decisions the plan does not.
+data licences, and the six-session sequence. This file holds the decisions the plan does not. From 2026-12-12, new decisions are logged one line each in `DECISIONS.md`.
 
 ## The four axes, answered
 
