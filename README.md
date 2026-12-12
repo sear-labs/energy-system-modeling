@@ -136,6 +136,7 @@ repository so `data/` and `src/` are present, and moves into the notebook's fold
 | `AppA_facility_decision.ipynb` | Should this site build on-site generation? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/capstone/AppA_facility_decision.ipynb) |
 | `AppA_texas_multi_city_buildout.ipynb` | A multi-city Texas capacity buildout | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/capstone/AppA_texas_multi_city_buildout.ipynb) |
 | **`graduate/`** | | |
+| `ipcc_ar6_comparison.ipynb` | Your Model Beside the IPCC | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/graduate/ipcc_ar6_comparison.ipynb) |
 | `model_diversity.ipynb` | Model diversity: the same system in a second tool | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/graduate/model_diversity.ipynb) |
 | **`p0_start/`** | | |
 | `00_start_here.ipynb` | Start here | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/p0_start/00_start_here.ipynb) |
