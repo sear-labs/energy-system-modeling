@@ -8,6 +8,28 @@ sizes of one site. This one spends a whole session INSIDE the lower boundary,
 on one facility and one question - should this site build on-site generation? -
 and answers it by walking back through all five modules' tools.
 
+THE TRANSMISSION CHARGE IS BILLED AT ERCOT'S PEAKS (corrected 2026-12-22)
+Until 2026-12-22 the model billed BOTH demand charges on the site's own annual
+peak: $70/kW-yr transmission plus $4.50/kW-month distribution, $124,000/MW-yr
+on one number. Distribution is billed that way; transmission is not. In ERCOT
+it is billed on the site's draw in the SYSTEM's peak intervals - 4CP, the four
+summer monthly peaks, today; 12CP, all twelve, under the PUC's Project 58000
+order (adopted 2026-12-17). The TES chat's tariff fact base caught it.
+ERCOT's interval is not known in advance, so each coincident peak is spread
+evenly over the hours it could fall in (CP_HOURS, 16-18 in summer; 7-9 on the
+winter day under 12CP). That is a screening convention, and it is also what
+keeps the battery honest: billed at one known hour, the battery erased the
+whole 4CP draw (43.75 MW uncapped), which is perfect foresight, not a design.
+With the window, solar saves $363k a year (was $437k), the battery is 12.13 MW
+and adds $230k (was 10.56 MW and $254k), and the flat tariff still cuts the
+battery to 3.65 MW. Part 6 now also re-runs the build under 12CP, where half the
+peaks are winter mornings: solar $219k, battery 10.56 MW adding $161k. The headline
+survives - with no demand charges the model still builds nothing - but the
+margin is thinner, and it depends on when the system peaks.
+In PyPSA the transmission charge is a marginal_cost on the grid at the
+coincident-peak snapshot(s), spread over the days each stands for; the
+distribution charge stays in the grid's capital_cost on p_nom.
+
 THE DESIGN CONSTRAINT: ZERO NEW MACHINERY
 Every component, argument and formula here has already appeared:
     Module 0   Bus / Generator / Load / p_nom_extendable / capital_cost
@@ -30,27 +52,33 @@ just Module 1's representative days written in PyPSA. It is called out as such
 in the markdown rather than slipped in.
 
 THE ARC, AND WHY IT IS THE ARC
-    baseline bill                    $23.485 M/yr, 26% of it demand charges
+    baseline bill                    $23.377 M/yr, 26% of it demand charges
     solar on energy value alone      FAILS by $16.03/MWh - a first-year
                                      analyst stops here and says no
-    add the demand charge            +$36.72/MWh - it CLEARS, by $437k/yr
-    add the battery                  $691k/yr, and the peak becomes firm
-    set the demand charge to zero    the model builds NOTHING
+    add the demand charges           +$33.23/MWh - it CLEARS, by $363k/yr
+    add the battery                  $594k/yr, and the peak becomes firm
+    set the demand charges to zero   the model builds NOTHING
+    12CP (Project 58000)             solar $219k, battery adds $161k
 The last line is the finding. The project exists because of a tariff
 structure, not because of an energy price - which is the boundary lesson
 arriving from the opposite direction.
 
 VERIFIED (prototype, HiGHS, re-checked after the notebook was executed)
     peak 50.00 MW  ·  285.9 GWh/yr  ·  load factor 0.653
-    bill $17.28 M volumetric + $6.20 M demand = $23.48 M/yr, $82.15/MWh
+    bill $17.28 M volumetric + $2.70 M distribution (50.00 MW peak)
+        + $3.39 M transmission (48.46 MW, hours 16-18) = $23.38 M/yr, $81.77/MWh
     roof 12.0 MW-dc  ·  CF 0.201  ·  LCOE $62.75/MWh
     wholesale $16.72 vs retail avoided $46.72 per MWh - a factor of 2.79
-    solar shaves 50.00 -> 43.75 MW, worth $0.775 M/yr = $36.72/MWh
-    LP: do-nothing $23.485 M (= the hand-built bill, asserted), solar-only
-        $23.048 M, solar+battery $22.794 M with a 10.56 MW battery
+    solar shaves 50.00 -> 43.75 MW ($0.338 M distribution) and 5.20 MW off
+        the hours 16-18 draw ($0.364 M transmission): $0.702 M/yr = $33.23/MWh
+    LP: do-nothing $23.377 M (= the hand-built bill, asserted), solar-only
+        $23.013 M, solar+battery $22.783 M with a 12.13 MW battery
+    12CP: do-nothing $22.821 M, solar-only $22.602 M, battery 10.56 MW
     boundary check at 500 MW: 19 of 24 hours move, own-bill error 84.2%,
         hour 21 goes $90 -> $600 - identical to M0B Part D
     fixed $45/MWh tariff: solar survives at 12 MW, the battery falls to 3.65 MW
+    (before 2026-12-22, with transmission on the site's own peak: bill $23.485 M,
+    solar $437k = $36.72/MWh, battery 10.56 MW, total $691k)
 
 THE DELIBERATE BLANK
 The final cell requires the student to set RECOMMENDATION and raises an
@@ -118,7 +146,7 @@ A = C.append
 PEAK_MW = 50.0
 ROOF_MW = 12.0
 ICA_MW = 600.0
-TRANS_4CP = 70.0
+TRANS_CP = 70.0
 DIST_DEMAND = 4.50
 
 
@@ -128,10 +156,11 @@ def verify():
     assert abs(crf25 - 0.0858) < 5e-5, crf25
     assert abs(crf15 - 0.1098) < 5e-5, crf15
     assert abs(300.0 * 1000 * 2 * crf15 - 65874) < 5, "battery $/MW-yr drifted"
-    demand = (TRANS_4CP + DIST_DEMAND * 12) * 1000.0
-    assert demand == 124000.0, demand
+    demand = DIST_DEMAND * 12 * 1000.0
+    assert demand == 54000.0, demand
+    assert TRANS_CP * 1000.0 == 70000.0
     assert ROOF_MW < PEAK_MW < ICA_MW, "the roof must bind before the agreement"
-    print("design check: CRF(7%%,25)=%.4f  CRF(7%%,15)=%.4f  demand charge "
+    print("design check: CRF(7%%,25)=%.4f  CRF(7%%,15)=%.4f  distribution "
           "${:,.0f}/MW-yr".format(demand) % (crf25, crf15))
     print("              battery ${:,.0f}/MW-yr - Module 1 slide 26 quotes "
           "$65,877 for 1 MW / 2 MWh".format(300.0 * 1000 * 2 * crf15))
@@ -213,8 +242,8 @@ L("| channel | how it reaches this site |"),
 L("|---|---|"),
 L("| a price signal | a downloaded hourly series, plus the tariff wrapped "
   "around it |"),
-L("| coincident-peak exposure | ERCOT 4CP - four intervals a year set the "
-  "transmission charge |"),
+L("| coincident-peak exposure | ERCOT 4CP today, 12CP from 2027 - the "
+  "system's peak intervals, not yours, set the transmission charge |"),
 L("| interconnection capacity | a 600 MW agreement the site has never come "
   "close to using |"),
 L("| marginal emissions | nobody has promised 24/7 carbon-free energy here, "
@@ -242,8 +271,9 @@ L(""),
 L("# --- the tariff, from the utility's large commercial schedule"),
 L("ENERGY_ADDER = 12.0        # $/MWh   retail margin, ancillaries, losses"),
 L("DELIVERY_VOL = 18.0        # $/MWh   volumetric delivery"),
-L("TRANS_4CP = 70.0           # $/kW-yr transmission, set by the 4CP average"),
-L("DIST_DEMAND = 4.50         # $/kW-month distribution, on the peak"),
+L("TRANS_CP = 70.0            # $/kW-yr transmission, on your draw at ERCOT's peaks"),
+L("DIST_DEMAND = 4.50         # $/kW-month distribution, on your own peak"),
+L("CP_HOURS = [16, 17, 18]    # ERCOT's 4CP interval falls in one of these"),
 L(""),
 L("# --- the quotes"),
 L("SOLAR_CAPEX = 1_100_000.0  # $/MW-dc installed, commercial rooftop"),
@@ -253,20 +283,24 @@ L("BATT_HOURS = 2.0"),
 L("RTE = 0.86                 # round trip, Module 4 slide 24"),
 L(""),
 L("ROOF_MW = ROOF_SQFT * W_PER_SQFT / 1e6"),
-L("DEMAND_PER_MW_YR = (TRANS_4CP + DIST_DEMAND * 12) * 1000.0"),
+L("DIST_PER_MW_YR = DIST_DEMAND * 12 * 1000.0"),
+L("TRANS_PER_MW_YR = TRANS_CP * 1000.0"),
 L(""),
 L("print(f'usable roof          {ROOF_MW:8.1f} MW-dc')"),
 L("print(f'interconnection      {ICA_MW:8.0f} MW')"),
 L("print(f'volumetric adders    ${ENERGY_ADDER + DELIVERY_VOL:8.2f} /MWh on "
   "top of the wholesale price')"),
-L("print(f'demand charges       ${DEMAND_PER_MW_YR:8,.0f} /MW-yr on the peak')"),
+L("print(f'distribution         ${DIST_PER_MW_YR:8,.0f} /MW-yr on your own peak')"),
+L("print(f'transmission         ${TRANS_PER_MW_YR:8,.0f} /MW-yr on your draw at "
+  "hours {CP_HOURS[0]}-{CP_HOURS[-1]}')"),
 ))
 
 A(md(
-L("> **Note what that last line is.** `TRANS_4CP + DIST_DEMAND * 12` is a "
-  "charge on your **highest single interval of the year**, not on your "
-  "energy. It will turn out to be the entire reason this project happens. "
-  "Watch it."),
+L("> **Note what those last two lines are.** Neither is a charge on energy. "
+  "Distribution is billed on your **highest interval of the year**. "
+  "Transmission is billed on what you draw in **ERCOT's** peak intervals - "
+  "under today's 4CP rule, four summer afternoons, somewhere between 4 and "
+  "7 p.m. - whether or not those are your peak. Watch both."),
 ))
 
 # ================================================================== Part 1
@@ -383,10 +417,18 @@ L("> **Predict before you run the next cell.** The site draws about 50 MW at "
 A(code(
 L("bill_energy = ((park_summer * retail_summer).sum() * W_SUMMER"),
 L("               + (park_winter * retail_winter).sum() * W_WINTER)"),
-L("bill_demand = peak * DEMAND_PER_MW_YR"),
+L("# which hour ERCOT peaks in is not known ahead: give each candidate an equal share"),
+L("cp_draw = park_summer[CP_HOURS].mean()"),
+L("bill_dist = peak * DIST_PER_MW_YR"),
+L("bill_trans = cp_draw * TRANS_PER_MW_YR"),
+L("bill_demand = bill_dist + bill_trans"),
 L("bill_total = bill_energy + bill_demand"),
 L(""),
 L("print(f'volumetric charges   ${bill_energy / 1e6:9.2f} M/yr')"),
+L("print(f'distribution         ${bill_dist / 1e6:9.2f} M/yr   "
+  "({peak:.2f} MW, your own peak)')"),
+L("print(f'transmission         ${bill_trans / 1e6:9.2f} M/yr   "
+  "({cp_draw:.2f} MW, hours {CP_HOURS[0]}-{CP_HOURS[-1]})')"),
 L("print(f'demand charges       ${bill_demand / 1e6:9.2f} M/yr   "
   "({bill_demand / bill_total * 100:.0f}% of the bill)')"),
 L("print(f'                     {\"-\" * 22}')"),
@@ -399,7 +441,7 @@ L("**That total is the number every later part of this notebook is measured "
   "against.** A facility study has one job: move it."),
 L(""),
 L("And look at the split. Roughly a quarter of the bill is bought with a "
-  "single interval of demand, not with energy. A model that only counts "
+  "handful of intervals of demand, not with energy. A model that only counts "
   "$/MWh cannot see a quarter of the problem - which is exactly the mistake "
   "Part 2 is about to make on purpose."),
 ))
@@ -643,7 +685,12 @@ L("**The peak moved.** It was at hour 16 and it is now at hour 17, because "
   "solar falls off faster than the load does. That is not a curiosity - it is "
   "why you cannot estimate peak reduction as *\"solar output at the old "
   "peak\"*. The system re-peaks somewhere else, and the second peak is what "
-  "you actually pay for."),
+  "you actually pay for - for distribution."),
+L(""),
+L("Transmission does not look at your peak at all. It is billed on your draw "
+  "in ERCOT's interval, which falls somewhere between 4 and 7 p.m.; you learn "
+  "which only after the summer is over. So each candidate hour gets an equal "
+  "share, and in those hours the array removes only what it is producing."),
 L(""),
 L("Now put a price on it and stack the two streams. This is the same "
   "two-stream structure as Module 1 slide 26 and Module 4 slide 24 - the "
@@ -653,13 +700,18 @@ L("Now put a price on it and stack the two streams. This is the same "
 A(code(
 L("solar_energy = solar_per_mw * ROOF_MW"),
 L("value_energy = solar_energy * retail_value"),
-L("value_peak = shaved * DEMAND_PER_MW_YR"),
+L("value_dist = shaved * DIST_PER_MW_YR"),
+L("cp_cut = solar_summer[CP_HOURS].mean() * ROOF_MW   # MW off the expected draw"),
+L("value_trans = cp_cut * TRANS_PER_MW_YR"),
+L("value_peak = value_dist + value_trans"),
 L("cost_solar = ROOF_MW * solar_annual"),
 L(""),
 L("print(f'energy avoided       ${value_energy / 1e6:8.3f} M/yr   "
   "(${retail_value:.2f}/MWh x {solar_energy:,.0f} MWh)')"),
-L("print(f'demand charge avoided${value_peak / 1e6:8.3f} M/yr   "
-  "({shaved:.2f} MW x ${DEMAND_PER_MW_YR:,.0f}/MW-yr)')"),
+L("print(f'distribution avoided ${value_dist / 1e6:8.3f} M/yr   "
+  "({shaved:.2f} MW off your peak)')"),
+L("print(f'transmission avoided ${value_trans / 1e6:8.3f} M/yr   "
+  "({cp_cut:.2f} MW off your draw in the window)')"),
 L("print(f'annual cost          ${cost_solar / 1e6:8.3f} M/yr')"),
 L("print(f'{\"-\" * 46}')"),
 L("print(f'NET on energy alone  ${(value_energy - cost_solar) / 1e6:8.3f} M/yr')"),
@@ -668,8 +720,7 @@ L("print(f'NET with both        "
 L("print()"),
 L("print(f'the demand charge is worth "
   "${value_peak / solar_energy:.2f}/MWh of solar output,')"),
-L("print(f'nearly as much again as the energy itself "
-  "(${retail_value:.2f}) - and none of it')"),
+L("print(f'beside ${retail_value:.2f} for the energy itself - and none of it')"),
 L("print('appears anywhere in a levelised cost comparison.')"),
 ))
 
@@ -697,9 +748,9 @@ L("for h in (15, 16, 17, 18):"),
 L("    print(f'   hour {h}:  {solar_summer[h]:.3f} p.u.  ->  "
   "{solar_summer[h] * ROOF_MW:5.2f} MW on a clear day,  0.00 MW under cloud')"),
 L("print()"),
-L("print(f'one cloudy afternoon in the wrong hour and the whole '"),
-L("      f'${value_peak / 1e6:.3f} M/yr is gone,')"),
-L("print('because the demand charge is set by a single interval and billed '"),
+L("print(f'one cloudy afternoon at the wrong time and most of the '"),
+L("      f'${value_peak / 1e6:.3f} M/yr is at risk,')"),
+L("print('because each charge is set by a few intervals and billed '"),
 L("      'for twelve months.')"),
 ))
 
@@ -821,7 +872,12 @@ L("- `capital_cost` on the **grid** generator is the trick worth "
   "extendable generator's `p_nom` is exactly that: the largest value it ever "
   "has to supply. Put the demand charge in `capital_cost` and the solver "
   "prices your peak for you. No new machinery - a component you have used a "
-  "dozen times, pointed at a different quantity."),
+  "dozen times, pointed at a different quantity. That is the distribution "
+  "charge."),
+L("- The transmission charge is a cost on import in **particular snapshots**, "
+  "so it goes in `marginal_cost` there: $70,000 per MW-year, a third each to "
+  "`S16`, `S17` and `S18`, spread over the 165 days each stands for. A price "
+  "spike you add yourself."),
 L(""),
 L("`snapshot_weightings.objective` is Part 1's representative days, written "
   "in PyPSA: it tells the solver each summer hour stands for 165 days and "
@@ -836,10 +892,15 @@ L("retail_series = np.concatenate([retail_summer, retail_winter])"),
 L("weights = np.array([W_SUMMER] * 24 + [W_WINTER] * 24, dtype=float)"),
 L(""),
 L(""),
-L("def site_model(solar_max, batt_max, demand_charge=None, retail=None,"),
-L("               capex_solar=None, load=None, ica=None):"),
+L("CP_4 = {f'S{h:02d}': 1 / len(CP_HOURS) for h in CP_HOURS}   # 4CP"),
+L(""),
+L(""),
+L("def site_model(solar_max, batt_max, dist=None, trans=None, cp=None,"),
+L("               retail=None, capex_solar=None, load=None, ica=None):"),
 L("    \"\"\"The facility model. Every line appeared in Parts 0-5.\"\"\""),
-L("    demand_charge = DEMAND_PER_MW_YR if demand_charge is None else demand_charge"),
+L("    dist = DIST_PER_MW_YR if dist is None else dist"),
+L("    trans = TRANS_PER_MW_YR if trans is None else trans"),
+L("    cp = CP_4 if cp is None else cp"),
 L("    retail = retail_series if retail is None else retail"),
 L("    capex_solar = solar_annual if capex_solar is None else capex_solar"),
 L("    load = load_series if load is None else load"),
@@ -852,10 +913,14 @@ L(""),
 L("    n.add('Bus', 'Site')"),
 L("    n.add('Load', 'park', bus='Site', p_set=pd.Series(load, index=index))"),
 L(""),
-L("    # the utility supply. capital_cost here IS the demand charge."),
+L("    # the utility supply. capital_cost is the distribution charge on the"),
+L("    # peak; transmission is a cost on the coincident-peak snapshots only."),
+L("    price = pd.Series(retail, index=index, dtype=float)"),
+L("    w = pd.Series(weights, index=index)"),
+L("    for snap, share in cp.items():"),
+L("        price[snap] += trans * share / w[snap]"),
 L("    n.add('Generator', 'grid', bus='Site', p_nom_extendable=True,"),
-L("          p_nom_max=ica, capital_cost=demand_charge,"),
-L("          marginal_cost=pd.Series(retail, index=index))"),
+L("          p_nom_max=ica, capital_cost=dist, marginal_cost=price)"),
 L(""),
 L("    if solar_max > 0:"),
 L("        n.add('Generator', 'solar', bus='Site', p_nom_extendable=True,"),
@@ -910,7 +975,7 @@ L("print('the wrapper reproduces the hand-built bill exactly.')"),
 
 A(md(
 L("> **Predict before the next cell.** You know from Part 4 that solar alone "
-  "clears by about $0.44 M/yr once the demand charge is counted. How much "
+  "clears by about $0.36 M/yr once the demand charges are counted. How much "
   "battery do you think the solver buys, and does the total saving roughly "
   "double, or something less?"),
 ))
@@ -935,11 +1000,11 @@ L("print(pd.DataFrame(out).set_index('case').to_string())"),
 ))
 
 A(md(
-L("Compare the `solar only` saving against the $0.437 M/yr you stacked by "
+L("Compare the `solar only` saving against the $0.363 M/yr you stacked by "
   "hand in Part 4. They agree, which means the hand calculation and the LP "
   "are the same model - one of them is just easier to explain to a client."),
 L(""),
-L("The battery adds about $0.25 M/yr on top - less than the solar did, and "
+L("The battery adds about $0.23 M/yr on top - less than the solar did, and "
   "for a different reason. The array is buying energy it no longer has to "
   "purchase. The battery is buying **certainty about one interval**, which is "
   "worth something precisely because the array cannot promise it. Neither "
@@ -957,7 +1022,7 @@ L("> **Predict.** Less solar, or none?"),
 ))
 
 A(code(
-L("no_demand_charge = site_model(ROOF_MW, 20.0, demand_charge=0.0)"),
+L("no_demand_charge = site_model(ROOF_MW, 20.0, dist=0.0, trans=0.0)"),
 L(""),
 L("print(f'with the demand charge:  solar "
   "{both.generators.p_nom_opt[\"solar\"]:5.2f} MW,  battery "
@@ -981,6 +1046,41 @@ L("Sit with that for a moment, because it is the whole course arriving from "
   "exist at all.** A demand charge is not a small term a macro model leaves "
   "out for tractability. It is not in there, because at system scale there is "
   "nothing for it to be."),
+))
+
+A(md(
+L("### The rule just changed"),
+L(""),
+L("In December 2026 the Texas PUC replaced 4CP with **12CP** (Project 58000): "
+  "every monthly system peak counts, each for one twelfth. Roughly half of "
+  "them are not summer afternoons; ERCOT's winter peaks come on cold "
+  "mornings. Below, hours 7 to 9 of the winter day stand in for those six "
+  "months."),
+L(""),
+L("> **Predict.** Does the solar saving rise or fall under 12CP, and the "
+  "battery's? By how much?"),
+))
+
+A(code(
+L("CP_12 = {**{f'S{h:02d}': 0.5 / 3 for h in CP_HOURS},       # six afternoons"),
+L("         **{f'W{h:02d}': 0.5 / 3 for h in (7, 8, 9)}}      # six mornings"),
+L(""),
+L("nothing_12 = site_model(0, 0, cp=CP_12)"),
+L("solar_12 = site_model(ROOF_MW, 0, cp=CP_12)"),
+L("both_12 = site_model(ROOF_MW, 20.0, cp=CP_12)"),
+L(""),
+L("for name, (a, b, c) in [('4CP', (do_nothing, solar_only, both)),"),
+L("                        ('12CP', (nothing_12, solar_12, both_12))]:"),
+L("    print(f'{name:5s} solar saves ${(a.objective - b.objective) / 1e6:6.3f} M/yr,'"),
+L("          f'  battery adds ${(b.objective - c.objective) / 1e6:6.3f} M/yr'"),
+L("          f' ({c.storage_units.p_nom_opt[\"battery\"]:5.2f} MW)')"),
+))
+
+A(md(
+L("Same roof, same weather, same prices. Which asset lost more of its case, "
+  "and what about the hours explains it? A project with a 25-year life will "
+  "spend almost all of it under the new rule. Which number belongs in the "
+  "recommendation?"),
 ))
 
 # ================================================================== Part 7
@@ -1068,7 +1168,7 @@ L("So: everything in Parts 1 to 6 is sound for the 50 MW park. The "
 L(""),
 L("**And none of it transfers to the data centre.** Not because the physics "
   "changed - the roof is the same roof - but because at 500 MW the price on "
-  "which the entire tariff was built is a price this site would move. Three "
+  "which the entire tariff was built is a price this site would move. Four "
   "things break at once:"),
 L(""),
 L("| | at 50 MW | at 500 MW |"),
@@ -1079,6 +1179,9 @@ L("| the roof | 12 MW against a 50 MW peak - material | 12 MW against a "
   "500 MW peak - a rounding error |"),
 L("| the interconnection | 550 MW of headroom, never binds | 100 MW of "
   "headroom, and it is the whole project |"),
+L("| the transmission charge | your draw at ERCOT's peaks; curtail and it "
+  "falls | a new load of 75 MW or more pays on at least 85% of its contracted "
+  "peak for 15 years (Project 58000), so curtailing at the peaks saves nothing |"),
 L(""),
 L("The honest answer for the data centre is not a different number. It is "
   "**\"this model does not apply; go back to M0B and hard-link.\"** Knowing "
@@ -1129,7 +1232,7 @@ L("**The solar recommendation survives; the battery recommendation does "
 L(""),
 L("Report it that way. *\"Build the array regardless; revisit the battery when "
   "the supply contract is signed\"* is a recommendation someone can act on. "
-  "*\"Build 12 MW of solar and 10.6 MW of storage\"* is a number that will be "
+  "*\"Build 12 MW of solar and 12 MW of storage\"* is a number that will be "
   "wrong the moment procurement renegotiates."),
 ))
 
@@ -1151,9 +1254,12 @@ L("### The five assumptions a reviewer will go after, and what you say"),
 L(""),
 L("1. **Two representative days, not 8,760 hours.** A screening result. The "
   "direction is robust; the magnitude is not. Say so before they ask."),
-L("2. **The demand charge is modelled on the annual peak,** not month by "
-  "month. This overstates the charge in both the baseline and the solar case, "
-  "so the *saving* is close to right even though neither *bill* is."),
+L("2. **The distribution charge is modelled on the annual peak,** not month "
+  "by month. The utility's ratchet (billing demand is at least 80% of the "
+  "past eleven months' highest) keeps the real bill closer to that than it "
+  "sounds, so the *saving* is close to right even though neither *bill* is. "
+  "Each coincident peak is spread evenly over the hours it could fall in: "
+  "a convention, not a forecast."),
 L("3. **The model has perfect foresight of the peak interval. You do not.** "
   "This is the single largest optimism in the whole notebook. It is also the "
   "argument for the battery, so it cuts both ways - and Module 1 slide 25 "
@@ -1173,8 +1279,8 @@ L("> *\"I sized on-site generation for a 50 MW industrial site. The thing "
   "cost about $63 a megawatt-hour and only avoided about $47 - so on a "
   "straight LCOE comparison you'd walk away. But a quarter of that site's "
   "bill was demand charges, and the array happened to be producing through "
-  "the interval that set them. Counting that, it cleared by about $440,000 "
-  "a year. I checked the procurement constraint didn't eat the margin, and I "
+  "the intervals that set them. Counting that, it cleared by about $360,000 "
+  "a year, and less once Texas moves to twelve coincident peaks. I checked the procurement constraint didn't eat the margin, and I "
   "checked that the site was small enough for the published price to still "
   "be valid - at ten times the load it wouldn't have been, and I'd have had "
   "to model the market instead of downloading it.\"*"),
@@ -1219,6 +1325,7 @@ L(""),
 L("inst = load_facility_instance()"),
 L("pkg_nothing = solve_site(inst, solar_max=0.0)"),
 L("pkg_solar = solve_site(inst, solar_max=ROOF_MW)"),
+L("pkg_solar_12 = solve_site(inst, solar_max=ROOF_MW, scheme='12CP')"),
 L(""),
 L("checks = [('annual bill', bill_total, annual_bill(inst)),"),
 L("          ('solar $/MW-yr', solar_annual, inst.solar_annual_per_mw),"),
@@ -1227,6 +1334,7 @@ L("          ('solar LCOE $/MWh', lcoe, solar_lcoe(inst)),"),
 L("          ('battery $/MW-yr', BATT_ANNUAL, battery_annual_per_mw(inst)),"),
 L("          ('do nothing $/yr', do_nothing.objective, pkg_nothing.cost),"),
 L("          ('solar only $/yr', solar_only.objective, pkg_solar.cost),"),
+L("          ('12CP solar only $/yr', solar_12.objective, pkg_solar_12.cost),"),
 L("          ('solar built MW',"),
 L("           solar_only.generators.p_nom_opt['solar'], pkg_solar.solar_mw),"),
 L("          ('billed peak MW',"),
@@ -1340,6 +1448,10 @@ L("- The 4CP transmission charge and the $300/kWh battery are the same "
   "figures used on Module 1 slide 26 and Module 4 slide 24; the tariff's "
   "other components are representative of a large commercial ERCOT schedule "
   "and should be replaced with your own site's rate sheet."),
+L("- The Texas PUC's Project 58000 order (adopted 2026-12-17, effective "
+  "2027-01-06) replaces 4CP with 12CP and sets a minimum billing demand for "
+  "new loads of 75 MW and up. Hours 16-18 (summer) and 7-9 (winter) are "
+  "candidate windows given equal shares, not a forecast of when ERCOT peaks."),
 L("- Solar capacity factor here comes from a clear-sky profile with a single "
   "derate. A real study uses NSRDB or PVWatts for the site's own coordinates."),
 ))

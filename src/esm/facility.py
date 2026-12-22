@@ -5,6 +5,7 @@
     inst = load_facility_instance()
     annual_bill(inst)
     solve_site(inst, solar_max=12.0).cost
+    solve_site(inst, solar_max=12.0, scheme="12CP").cost
 
 WHAT THIS IS FOR
 
@@ -48,6 +49,27 @@ cost structure and the solar bound binds. `solve_site` returns the capacities
 and the notebook compares them; if a future edit made two supply options tie,
 the capacities would stop being comparable while the cost stayed comparable.
 
+THE TWO DEMAND CHARGES ARE BILLED ON DIFFERENT INTERVALS (corrected 2026-12-22)
+
+Distribution is billed on the site's OWN highest interval (its non-coincident
+peak, NCP). Transmission in ERCOT is not: it is billed on the site's draw in the
+SYSTEM's peak intervals. Under 4CP those are the four summer monthly peaks of
+the previous year; under the PUC's Project 58000 order (adopted 2026-12-17) they
+become all twelve monthly peaks (12CP), each worth 1/12. Until 2026-12-22 this
+module billed both charges on the site's own peak, which values a solar
+array's peak shaving at the transmission rate too. That overstated the solar
+saving by about a sixth under 4CP and about half under 12CP; the TES chat's
+tariff fact base caught it.
+
+Here each scheme is a set of coincident-peak snapshots with shares that sum to
+one (`cp_shares`). ERCOT's interval is not known in advance, so each peak is
+spread evenly over a window of candidate hours: `cp_window_hours` from
+`cp_summer_first_hour` on the summer day (4CP), and under 12CP the same for
+`cp12_summer_months` of the year plus a window from `cp_winter_first_hour` on
+the winter day for the rest. That is a screening convention, not a forecast.
+It matters most for storage: billed at one known hour, a battery with perfect
+foresight erases the whole coincident-peak draw, which no operator can do.
+
 Representative days are a weighting, not a chronology. Summer and winter are
 165 and 200 days; nothing carries between them, which is exactly why the
 no-storage problem is well posed and the storage one needs a convention.
@@ -79,9 +101,14 @@ class FacilityInstance:
         return [p + adder for p in self.lmp]
 
     @property
-    def demand_charge_per_mw_yr(self):
-        return (self.params["trans_4cp_per_kw_yr"]
-                + self.params["dist_demand_per_kw_month"] * 12) * 1000.0
+    def dist_per_mw_yr(self):
+        """Distribution demand charge, $/MW-yr, on the site's own peak."""
+        return self.params["dist_demand_per_kw_month"] * 12 * 1000.0
+
+    @property
+    def trans_per_mw_yr(self):
+        """Transmission charge, $/MW-yr, on the site's coincident-peak draw."""
+        return self.params["trans_cp_per_kw_yr"] * 1000.0
 
     @property
     def solar_annual_per_mw(self):
@@ -102,6 +129,25 @@ class SiteResult:
     solar_mw: float
     grid_dispatch: list       # MW per snapshot
     solar_dispatch: list      # MW per snapshot
+
+
+def cp_shares(inst, scheme="4CP"):
+    """snapshot index -> share of the transmission charge it carries.
+
+    Summer snapshots are 0-23 and winter 24-47. The shares sum to one, so
+    the charge is `trans_per_mw_yr * sum(share * draw)` whatever the scheme.
+    """
+    k = int(inst.params["cp_window_hours"])
+    hs = [int(inst.params["cp_summer_first_hour"]) + j for j in range(k)]
+    hw = [24 + int(inst.params["cp_winter_first_hour"]) + j for j in range(k)]
+    if scheme == "4CP":
+        return {t: 1.0 / k for t in hs}
+    if scheme == "12CP":
+        m = inst.params["cp12_summer_months"]
+        out = {t: m / 12.0 / k for t in hs}
+        out.update({t: (12.0 - m) / 12.0 / k for t in hw})
+        return out
+    raise ValueError(f"scheme must be '4CP' or '12CP', not {scheme!r}")
 
 
 def load_facility_instance(source=None):
@@ -141,11 +187,14 @@ def load_facility_instance(source=None):
     )
 
 
-def annual_bill(inst):
-    """What the site pays with no solar and no battery: energy + demand."""
+def annual_bill(inst, scheme="4CP"):
+    """What the site pays with no solar and no battery: energy, distribution
+    on its own peak, and transmission on its draw at the coincident peaks."""
     energy = sum(l * r * w for l, r, w
                  in zip(inst.load, inst.retail, inst.weights))
-    return energy + max(inst.load) * inst.demand_charge_per_mw_yr
+    cp = sum(share * inst.load[t] for t, share in cp_shares(inst, scheme).items())
+    return (energy + max(inst.load) * inst.dist_per_mw_yr
+            + cp * inst.trans_per_mw_yr)
 
 
 def solar_lcoe(inst):
@@ -153,27 +202,34 @@ def solar_lcoe(inst):
     return inst.solar_annual_per_mw / inst.solar_mwh_per_mw_yr
 
 
-def solve_site(inst, solar_max=0.0, demand_charge=None, retail=None):
+def solve_site(inst, solar_max=0.0, dist=None, trans=None, retail=None,
+               scheme="4CP"):
     """Least-cost grid and solar capacity, WITHOUT storage.
 
     Storage is not modelled here on purpose -- see the module docstring. Passing
     a battery is not silently ignored; there is no parameter for one.
 
-        minimise  demand_charge * P_grid + solar_annual * P_solar
-                  + sum_t weight_t * retail_t * grid_t
+        minimise  dist * P_grid + solar_annual * P_solar
+                  + sum_t (weight_t * retail_t + trans * share_t) * grid_t
         s.t.      grid_t + solar_t = load_t
                   solar_t <= solar_pu_t * P_solar
                   grid_t  <= P_grid
+
+    share_t is zero except at the coincident-peak snapshots (`cp_shares`):
+    transmission is a charge on draw in particular intervals, so it enters as
+    a cost on those intervals' grid supply, not on the billed peak.
     """
     from scipy.optimize import linprog
 
-    dc = inst.demand_charge_per_mw_yr if demand_charge is None else demand_charge
+    dc = inst.dist_per_mw_yr if dist is None else dist
+    tc = inst.trans_per_mw_yr if trans is None else trans
+    shares = cp_shares(inst, scheme)
     rt = inst.retail if retail is None else list(retail)
     n = len(inst.load)
     # columns: P_grid, P_solar, grid_0..n-1, solar_0..n-1
     ng, ns = 2 + n, 2 + 2 * n
     c = [dc, inst.solar_annual_per_mw]
-    c += [rt[t] * inst.weights[t] for t in range(n)]
+    c += [rt[t] * inst.weights[t] + tc * shares.get(t, 0.0) for t in range(n)]
     c += [0.0] * n
 
     A_eq, b_eq = [], []
@@ -218,7 +274,7 @@ def solve_site(inst, solar_max=0.0, demand_charge=None, retail=None):
 
 
 def recompute_objective(inst, grid_dispatch, grid_mw, solar_mw=0.0,
-                        battery_mw=0.0, demand_charge=None):
+                        battery_mw=0.0, dist=None, trans=None, scheme="4CP"):
     """Rebuild a reported solution's cost from the tariff and the weights.
 
     This VERIFIES an answer; it does not find one. Give it the dispatch a
@@ -229,7 +285,8 @@ def recompute_objective(inst, grid_dispatch, grid_mw, solar_mw=0.0,
     representative-day weighting applied to the wrong term, which leaves
     capacities looking sensible and the total wrong by a factor near two.
     """
-    dc = inst.demand_charge_per_mw_yr if demand_charge is None else demand_charge
+    dc = inst.dist_per_mw_yr if dist is None else dist
+    tc = inst.trans_per_mw_yr if trans is None else trans
     if len(grid_dispatch) != len(inst.load):
         raise ValueError(
             f"dispatch has {len(grid_dispatch)} snapshots, instance has "
@@ -242,7 +299,9 @@ def recompute_objective(inst, grid_dispatch, grid_mw, solar_mw=0.0,
                                     int(inst.params["batt_life_years"]))
     batt_annual = (inst.params["batt_capex_per_kwh"] * 1000.0
                    * inst.params["batt_hours"] * crf_b)
-    return (energy + grid_mw * dc + solar_mw * inst.solar_annual_per_mw
+    cp = sum(share * grid_dispatch[t]
+             for t, share in cp_shares(inst, scheme).items())
+    return (energy + grid_mw * dc + cp * tc + solar_mw * inst.solar_annual_per_mw
             + battery_mw * batt_annual)
 
 

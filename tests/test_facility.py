@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from esm.facility import (  # noqa: E402
-    annual_bill, battery_annual_per_mw, load_facility_instance,
+    annual_bill, battery_annual_per_mw, cp_shares, load_facility_instance,
     recompute_objective, solar_lcoe, solve_site,
 )
 
@@ -29,7 +29,8 @@ def inst():
 def test_the_instance_is_the_one_the_notebook_describes(inst):
     assert inst.roof_mw == 12.0
     assert inst.params["ica_mw"] == 600.0
-    assert inst.demand_charge_per_mw_yr == 124_000.0
+    assert inst.dist_per_mw_yr == 54_000.0
+    assert inst.trans_per_mw_yr == 70_000.0
     assert len(inst.load) == 48
     assert sum(inst.weights[:24]) / 24 == 165.0
     assert abs(max(inst.load) - 50.0) < 0.1
@@ -55,7 +56,27 @@ def test_a_weighting_that_does_not_tile_the_year_is_refused(tmp_path):
 
 
 def test_the_annual_bill_matches_the_notebook(inst):
-    assert abs(annual_bill(inst) / 1e6 - 23.4847) < 0.0001
+    assert abs(annual_bill(inst) / 1e6 - 23.3765) < 0.0001
+    assert abs(annual_bill(inst, "12CP") / 1e6 - 22.8210) < 0.0001
+
+
+def test_each_scheme_shares_out_the_whole_charge(inst):
+    for scheme in ("4CP", "12CP"):
+        assert abs(sum(cp_shares(inst, scheme).values()) - 1.0) < 1e-12
+    with pytest.raises(ValueError, match="scheme"):
+        cp_shares(inst, "5CP")
+
+
+def test_transmission_follows_the_coincident_peak_not_the_sites_own(inst):
+    """The 2026-12-22 correction. Distribution is billed on the site's own
+    peak; transmission on its draw in ERCOT's interval, which under 4CP is
+    spread evenly over the summer window (hours 16-18). That draw is below
+    the site's own peak."""
+    cp_load = sum(inst.load[16:19]) / 3
+    assert abs(cp_load - 48.455) < 0.001 and cp_load < max(inst.load)
+    energy = sum(l * r * w for l, r, w in zip(inst.load, inst.retail, inst.weights))
+    by_hand = energy + max(inst.load) * 54_000.0 + cp_load * 70_000.0
+    assert abs(annual_bill(inst) - by_hand) < 1e-6
 
 
 def test_the_solar_economics_match_the_notebook(inst):
@@ -73,18 +94,29 @@ def test_doing_nothing_costs_exactly_the_hand_stacked_bill(inst):
     """The property the notebook's own wrapper check rests on, from a third
     formulation: with no solar available the LP can only buy, so its optimum
     must be the bill computed without any optimisation at all."""
-    r = solve_site(inst, solar_max=0.0)
-    assert abs(r.cost - annual_bill(inst)) / annual_bill(inst) < 1e-12
-    assert abs(r.grid_mw - max(inst.load)) < 1e-6
+    for scheme in ("4CP", "12CP"):
+        r = solve_site(inst, solar_max=0.0, scheme=scheme)
+        bill = annual_bill(inst, scheme)
+        assert abs(r.cost - bill) / bill < 1e-12
+        assert abs(r.grid_mw - max(inst.load)) < 1e-6
 
 
 def test_solar_only_matches_the_notebook(inst):
     r = solve_site(inst, solar_max=inst.roof_mw)
-    assert abs(r.cost / 1e6 - 23.0477) < 0.0005
+    assert abs(r.cost / 1e6 - 23.0133) < 0.0005
     assert abs(r.solar_mw - 12.0) < 1e-6      # the roof bound binds
     assert abs(r.grid_mw - 43.75) < 0.01
     saving = annual_bill(inst) - r.cost
-    assert abs(saving / 1e6 - 0.437) < 0.001
+    assert abs(saving / 1e6 - 0.3632) < 0.0005
+
+
+def test_twelve_coincident_peaks_dilute_the_solar_saving(inst):
+    """Under 12CP half the year's peaks are winter mornings, when the array
+    produces almost nothing, so the transmission it avoids shrinks."""
+    r = solve_site(inst, solar_max=inst.roof_mw, scheme="12CP")
+    saving = annual_bill(inst, "12CP") - r.cost
+    assert abs(saving / 1e6 - 0.2190) < 0.0005
+    assert saving < annual_bill(inst) - solve_site(inst, solar_max=inst.roof_mw).cost
 
 
 def test_solar_shaves_the_billed_peak(inst):
@@ -101,15 +133,17 @@ def test_without_the_demand_charge_no_solar_is_built(inst):
     only because it cuts the peak the demand charge is levied on -- so remove
     that charge and the recommendation reverses completely.
     """
-    r = solve_site(inst, solar_max=inst.roof_mw, demand_charge=0.0)
-    assert r.solar_mw < 1e-6
+    for scheme in ("4CP", "12CP"):
+        r = solve_site(inst, solar_max=inst.roof_mw, dist=0.0, trans=0.0,
+                       scheme=scheme)
+        assert r.solar_mw < 1e-6
 
 
 def test_a_flat_tariff_also_kills_it(inst):
     """Same array, same cost, different rate design."""
     flat = [45.0] * len(inst.load)
     r = solve_site(inst, solar_max=inst.roof_mw, retail=flat,
-                   demand_charge=0.0)
+                   dist=0.0, trans=0.0)
     assert r.solar_mw < 1e-6
 
 
@@ -124,11 +158,12 @@ def test_more_roof_cannot_raise_the_cost(inst):
 def test_recompute_objective_reproduces_a_solved_cost(inst):
     """The verifier must agree with the solver on a case the solver did solve,
     or its verdict on the battery case means nothing."""
-    for m in (0.0, 12.0):
-        r = solve_site(inst, solar_max=m)
-        again = recompute_objective(inst, r.grid_dispatch, r.grid_mw,
-                                    solar_mw=r.solar_mw)
-        assert abs(again - r.cost) / r.cost < 1e-12
+    for scheme in ("4CP", "12CP"):
+        for m in (0.0, 12.0):
+            r = solve_site(inst, solar_max=m, scheme=scheme)
+            again = recompute_objective(inst, r.grid_dispatch, r.grid_mw,
+                                        solar_mw=r.solar_mw, scheme=scheme)
+            assert abs(again - r.cost) / r.cost < 1e-12
 
 
 def test_recompute_objective_notices_a_misweighted_total(inst):
@@ -142,7 +177,7 @@ def test_recompute_objective_notices_a_misweighted_total(inst):
     r = solve_site(inst, solar_max=0.0)
     correct = recompute_objective(inst, r.grid_dispatch, r.grid_mw)
     unweighted = (sum(g * p for g, p in zip(r.grid_dispatch, inst.retail))
-                  + r.grid_mw * inst.demand_charge_per_mw_yr)
+                  + r.grid_mw * inst.dist_per_mw_yr)
     assert abs(unweighted - correct) / correct > 0.5
 
 
@@ -157,8 +192,8 @@ def test_a_local_edit_reaches_the_model(tmp_path):
         (tmp_path / name).write_text((src / name).read_text(encoding="utf-8"),
                                      encoding="utf-8")
     p = tmp_path / "facility_system.csv"
-    p.write_text(p.read_text(encoding="utf-8").replace("trans_4cp_per_kw_yr,70.0",
-                                                       "trans_4cp_per_kw_yr,140.0"),
+    p.write_text(p.read_text(encoding="utf-8").replace("trans_cp_per_kw_yr,70.0",
+                                                       "trans_cp_per_kw_yr,140.0"),
                  encoding="utf-8")
     base = load_facility_instance()
     edited = load_facility_instance(source=tmp_path)
