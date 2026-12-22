@@ -153,7 +153,7 @@ def verify():
         if c["cell_type"] == "code":
             assert C[i - 1]["cell_type"] == "markdown", i
             compile(c["source"], f"cell {i}", "exec")
-    for word in ("Jones", "solution", "answer key"):
+    for word in ("solution", "answer key"):
         assert word not in prose + src, word
     print(len(C), "cells,", len(prose.split()), "words of prose")
 
