@@ -615,7 +615,9 @@ L("**2. Coincident-peak exposure.** In ERCOT this is **4CP**: a large "
   "can predict them and shed load, you avoid a substantial annual charge. "
   "**Note what that requires: forecasting the grid's peak, not your own.** "
   "This is the clearest case of a facility needing to understand the system "
-  "it sits in - for four hours a year."),
+  "it sits in - for four hours a year. The PUC's Project 58000 order "
+  "(December 2026) moves ERCOT to 12CP: all twelve monthly peaks, each worth "
+  "a twelfth, so the same forecasting problem now runs all year."),
 L(""),
 L("**3. Interconnection capacity and queue position.** Part E, and usually "
   "the binding constraint on whether a project happens at all."),
