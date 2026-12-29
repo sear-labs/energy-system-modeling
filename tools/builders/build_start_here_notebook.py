@@ -263,8 +263,8 @@ A(code(
     "print(f'saving                 ${(do_nothing - with_solar.cost) / 1e6:>7.3f} M/yr')",
     "print(f'solar built            {with_solar.solar_mw:>7.1f} MW')",
     "print()",
-    "no_charge = solve_site(site, solar_max=site.roof_mw, demand_charge=0.0)",
-    "print('and the same site on a tariff with no demand charge:')",
+    "no_charge = solve_site(site, solar_max=site.roof_mw, dist=0.0, trans=0.0)",
+    "print('and the same site on a tariff with no demand charges:')",
     "print(f'  solar built          {no_charge.solar_mw:>7.1f} MW')",
 ))
 
@@ -351,7 +351,7 @@ A(code(
     "    ('transport, $/day', ship.cost, 490000.0),",
     "    ('sourcing, $/yr', base.cost, 600.0),",
     "    ('dispatch, $/day', alone.cost, 1669377.7545368262),",
-    "    ('facility bill, $/yr', do_nothing, 23484661.71359483),",
+    "    ('facility bill, $/yr', do_nothing, 23376506.35247434),",
     "    ('buses parsed', float(len(ppc['bus'])), 2000.0),",
     "]",
     "",

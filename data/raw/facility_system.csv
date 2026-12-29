@@ -4,7 +4,11 @@ w_per_sqft,10.0
 ica_mw,600.0
 energy_adder,12.0
 delivery_vol,18.0
-trans_4cp_per_kw_yr,70.0
+trans_cp_per_kw_yr,70.0
+cp_summer_first_hour,16.0
+cp_winter_first_hour,7.0
+cp_window_hours,3.0
+cp12_summer_months,6.0
 dist_demand_per_kw_month,4.5
 solar_capex_per_mw,1100000.0
 solar_fom_per_mw_yr,16000.0
