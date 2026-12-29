@@ -4,8 +4,8 @@
 REE 3310 Homework 4, "Comparing Generators": capacity factor for two kinds of generator, and whether the
 difference is real or a few odd plants.
 
-THE DESIGN. Wind and solar are worked for the whole country, including a shuffle test built from a loop
-of ten lines, because it needs no formula: if the labels did not matter, how often would shuffling them
+THE DESIGN. Wind and solar are worked for the whole country, including a shuffle test, because it needs no
+formula (one numpy call deals a thousand shuffles, so there is no loop above the streamlined section): if the labels did not matter, how often would shuffling them
 give a gap this big? The team compares two other kinds in its own state. The data are left as filed, so
 some plants are over 100 percent (EIA-860 and EIA-923 do not always count the same units), some opened
 during 2024 and look weak, and some have no generation. The notebook asks about them and does not say.
@@ -75,14 +75,15 @@ md("## Two kinds, side by side",
    "",
    "The median is the plant in the middle. The group total is everything the group made over everything it could "
    "have made. When would they disagree?"),
-code("# alt: two histograms of capacity factor. Solar is narrow, mostly between 15 and 30 percent. Wind is",
-     "# wider, mostly between 20 and 45 percent, and the two overlap.",
+code("# alt: two overlapping histograms of capacity factor in 2024, one for wind plants and one for solar.",
      "wind = d[(d['type'] == 'wind') & d['cf'].between(0, 100)]",
      "solar = d[(d['type'] == 'solar') & d['cf'].between(0, 100)]",
-     "for name, g in (('wind', wind), ('solar', solar)):",
-     "    total = 100 * g['mwh'].sum() / (g['capacity_mw'].sum() * HOURS)",
-     "    print(f'{name}: {len(g)} plants, median {g[\"cf\"].median():.1f}, group total {total:.1f}')",
-     "    plt.hist(g['cf'], bins=range(0, 70, 2), alpha=0.6, label=name)",
+     "wind_total = 100 * wind['mwh'].sum() / (wind['capacity_mw'].sum() * HOURS)",
+     "solar_total = 100 * solar['mwh'].sum() / (solar['capacity_mw'].sum() * HOURS)",
+     "print(len(wind), 'wind plants: median', round(wind['cf'].median(), 1), 'group total', round(wind_total, 1))",
+     "print(len(solar), 'solar plants: median', round(solar['cf'].median(), 1), 'group total', round(solar_total, 1))",
+     "plt.hist(wind['cf'], bins=range(0, 70, 2), alpha=0.6, label='wind')",
+     "plt.hist(solar['cf'], bins=range(0, 70, 2), alpha=0.6, label='solar')",
      "plt.xlabel('capacity factor, percent')",
      "plt.ylabel('plants')",
      "plt.legend()",
@@ -101,20 +102,18 @@ code("TYPE_A = ''                 # for example 'gas turbine'",
 md("## Real, or a few odd plants?",
    "",
    "Suppose the names meant nothing. Mix the plants up, deal them into two groups of the same sizes, and see how "
-   "big a gap luck gives you. Do it a thousand times."),
+   "big a gap luck gives you. Do it a thousand times: each row of `deals` is one shuffle of all the plants."),
 code("SEED = 3310",
      "rng = np.random.default_rng(SEED)",
      "gap = wind['cf'].median() - solar['cf'].median()",
      "everyone = np.concatenate([wind['cf'], solar['cf']])",
-     "luck = []",
-     "for i in range(1000):",
-     "    rng.shuffle(everyone)",
-     "    luck.append(np.median(everyone[:len(wind)]) - np.median(everyone[len(wind):]))",
-     "as_big = 100 * np.mean(np.abs(luck) >= abs(gap))",
-     "print(f'gap: {gap:.1f} points; luck did that well {as_big:.1f} percent of the time (seed {SEED})')"),
+     "deals = rng.permuted(np.tile(everyone, (1000, 1)), axis=1)",
+     "luck = np.median(deals[:, :len(wind)], axis=1) - np.median(deals[:, len(wind):], axis=1)",
+     "as_big = (np.abs(luck) >= abs(gap)).sum()",
+     "print(f'gap: {gap:.1f} points; luck did that well in', as_big or 'fewer than 1', 'of 1,000 shuffles, seed', SEED)"),
 md("**Your two kinds.** Run the same shuffle. Then find the plant that fits its group worst and look it up. Would "
    "your answer survive without it?"),
-code("luck_pct = None             # percent of shuffles with a gap as big as yours",
+code("luck_pct = None             # percent of shuffles with a gap as big as yours; 0 means fewer than 1 in 1,000",
      "real_why = ''               # a sentence or two: is the difference real? how do you know?",
      "odd_plant = None            # its plant_id",
      "odd_why = ''                # what is going on there?"),
@@ -124,13 +123,13 @@ md("## Now the streamlined version",
 code("def group_total(g):",
      "    return 100 * g['mwh'].sum() / (g['capacity_mw'].sum() * HOURS)",
      "",
-     "gap = relative(group_total(solar), total)",
+     "gap = relative(group_total(solar), solar_total)",
      "assert gap < AGREEMENT_RTOL, 'the function and the steps disagree'",
      "print(round(group_total(wind), 1), round(group_total(solar), 1))"),
 md("## Before you submit",
    "",
    "Write one sentence a grid planner could use, with a number in it. A plant that hardly runs: is it a waste of "
-   "money? Then choose Run All from the top, check that nothing is listed as blank, and submit this notebook."),
+   "money, or is it there for a few hours? Then choose Run All from the top, check that nothing is listed as blank, and submit this notebook."),
 code("finding = ''                # one sentence, with a number",
      "",
      "answers = {'state': STATE, 'strange_rows': strange_rows, 'opened_2024': opened_2024, 'type_a': TYPE_A,",

@@ -81,7 +81,7 @@ md("## Look at the hours",
    "",
    "The cold store's first two weeks. Add your two customers to the chart. When does each one's "
    "highest hour come, and how often does it get near it?"),
-code("# alt: line chart of the cold store's hourly use over two weeks, nearly flat at about 50 kilowatts.",
+code("# alt: line chart of the cold store's hourly use over two weeks, in kilowatts.",
      "plt.figure(figsize=(9, 3.5))",
      "plt.plot(cold['kwh'].values[:336], label='cold store')",
      "# plt.plot(a['kwh'].values[:336], label=CUSTOMER_A)",

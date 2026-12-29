@@ -9,7 +9,9 @@ that reader. The first chart is the honest exploratory one, kept so the two can 
 notebook does not say which cuts were fair; it asks. It ends with the page a team could hand over,
 because the assignment asks for one.
 
-THE CODE COLUMN. The dashboard is a single Plotly figure with a menu, written with the library
+THE CODE COLUMN. The dashboard is a single Plotly figure with a menu of three choices, written out; the
+function at the end makes all six. It is saved with `write_html`, the way the slides and Homework 6 do
+it, with the library
 inside the file (about 5 MB), so it opens without the internet and without Python.
 
     python tools/builders/build_ree3310_sprint3_notebook.py
@@ -95,7 +97,7 @@ code("""
 fig, ax = plt.subplots(figsize=(9, 4.5))
 colors = ['0.75'] * (len(share) - 1) + ['#DE6B1A']
 bars = ax.bar(share.index.astype(str), share, color=colors)
-ax.bar_label(bars, labels=[f'{v:.1f}%' for v in share], fontsize=12, padding=3)
+ax.bar_label(bars, fmt='%.1f%%', fontsize=12, padding=3)
 fig.suptitle('Solar is growing fast in Louisiana, from almost nothing', x=0.02, ha='left',
              fontsize=16, fontweight='bold')
 ax.set_title('Share of the electricity made in the state each year. In 2025 it was about 1 unit in '
@@ -136,42 +138,50 @@ left_out
 md("## Let them explore it",
    "",
    "A dashboard is for the questions you did not think of. One chart and one menu: choose a fuel and see "
-   "its years. Why does it open on solar?"),
+   "its years. Why does it open on solar? How would you add coal?"),
 code("""
-# alt: bar chart of yearly generation for one fuel, with a menu to choose the fuel. It opens on
-# solar, which rises from almost nothing in 2019 to about 2.4 million megawatt-hours in 2025.
-fuels = ['solar', 'gas', 'nuclear', 'coal', 'hydro', 'other']
+# alt: bar chart of yearly generation for one fuel, with a menu to choose solar, gas or nuclear. It
+# opens on solar, which rises from almost nothing in 2019 to about 2.4 million megawatt-hours in 2025.
 page = go.Figure()
-for fuel in fuels:
-    page.add_bar(x=by_year.index, y=by_year[fuel], name=fuel, visible=(fuel == 'solar'),
-                 marker_color='#DE6B1A', hovertemplate='%{x}: %{y:.1f} million MWh<extra></extra>')
-menu = [dict(label=f, method='update',
-             args=[{'visible': [g == f for g in fuels]},
-                   {'title.text': f'Electricity made from {f} in Louisiana'}]) for f in fuels]
-page.update_layout(title='Electricity made from solar in Louisiana', template='simple_white',
-                   yaxis_title='million megawatt-hours a year', showlegend=False,
-                   updatemenus=[dict(buttons=menu, x=1, xanchor='right', y=1.15)])
-print(len(page.data), 'charts behind one menu')
+page.add_bar(x=by_year.index, y=by_year['solar'], marker_color='#DE6B1A',
+             hovertemplate='%{x}: %{y:.1f} million MWh<extra></extra>')
+words = ', million megawatt-hours a year'
+menu = [
+    dict(label='solar', method='update',
+         args=[{'y': [by_year['solar'].tolist()]}, {'title.text': 'solar' + words}]),
+    dict(label='gas', method='update',
+         args=[{'y': [by_year['gas'].tolist()]}, {'title.text': 'gas' + words}]),
+    dict(label='nuclear', method='update',
+         args=[{'y': [by_year['nuclear'].tolist()]}, {'title.text': 'nuclear' + words}]),
+]
+page.update_layout(title='solar' + words, title_font_size=18, font_size=18, height=300,
+                   template='simple_white', margin=dict(l=45, r=15, t=90, b=35),
+                   updatemenus=[dict(buttons=menu, x=0, xanchor='left', y=1.02, yanchor='bottom')])
+page.show()
 """),
 md("## One file, no Python needed",
    "",
-   "`to_html` turns the chart into text a browser can read. Put a sentence above it and the source below, "
-   "and save. In Colab, find the file in the folder on the left, download it and double-click it. In ten "
-   "seconds, what can you find out?"),
+   "`write_html` saves the chart and everything it needs. Then put a sentence above it and the source below. "
+   "In Colab, find the file in the folder on the left, download it and double-click it. In ten seconds, what "
+   "can you find out?"),
 code("""
-top = '<h1>Is Louisiana building solar power?</h1><p>Yes, quickly, but from almost nothing: about one unit ' \\
-      f'in {100 / share[2025]:.0f} in 2025. Use the menu to compare it with other fuels.</p>'
+page.write_html('louisiana_power.html', div_id='chart')
+with open('louisiana_power.html', encoding='utf-8') as f:
+    html = f.read()
+top = ('<h1>Is Louisiana building solar power?</h1><p>Yes, quickly, but from almost nothing: about one unit '
+       f'in {100 / share[2025]:.0f} in 2025. Use the menu to compare it with other fuels.</p>')
 bottom = '<p>Source: U.S. Energy Information Administration, Form EIA-923.</p>'
-chart = page.to_html(full_html=False, include_plotlyjs=True)
-html = '<html lang="en"><head><meta charset="utf-8"><title>Louisiana power</title></head>' \\
-       f'<body style="font-family:Arial;max-width:900px;margin:auto">{top}{chart}{bottom}</body></html>'
+style = 'font-family:Arial;font-size:18px;max-width:900px;margin:auto;padding:0 12px'
+html = html.replace('<head>', '<head><meta name="viewport" content="width=device-width">', 1)
+html = html.replace('<html>', '<html lang="en">', 1)
+html = html.replace('<body>', f'<body style="{style}">{top}', 1).replace('</body>', f'{bottom}</body>', 1)
 with open('louisiana_power.html', 'w', encoding='utf-8') as f:
     f.write(html)
 print(f'louisiana_power.html, {len(html) / 1e6:.1f} MB')
 """),
 md("## Now the streamlined version",
    "",
-   "The share of any fuel as a function, checked against the steps above.",
+   "The share of any fuel as a function, checked against the steps above, and a menu with all six fuels.",
    "",
    "Your report needs its own reader and its own finding. Show your chart to someone outside the class for "
    "ten seconds, take it away, and ask what it said. Was it your sentence?"),
@@ -182,7 +192,15 @@ def share_of(table, fuel):
 
 check = relative(share_of(d, 'solar')[2025], share[2025])
 assert check < AGREEMENT_RTOL, 'the function and the steps disagree'
+
+def choice(fuel):
+    return dict(label=fuel, method='update',
+                args=[{'y': [by_year[fuel].tolist()]}, {'title.text': fuel + words}])
+
+all_six = [choice(fuel) for fuel in by_year.columns]
+assert choice('gas') == menu[1], 'the function and the menu disagree'
 print(share_of(d, 'gas').round(1).to_dict())
+print(len(all_six), 'choices instead of', len(menu))
 """),
 ]
 

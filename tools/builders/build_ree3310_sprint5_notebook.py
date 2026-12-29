@@ -7,7 +7,8 @@ on a small question so it does not answer the capstone's.
 THE DESIGN. A school district has 40 electric buses. They charge as soon as they park, or overnight.
 Energy is the same in both; the highest hour is not. The yearly emissions table gives both the same CO2,
 and the notebook asks why instead of saying. Then the break-even is found, and one assumption at a
-time is changed. Every assumption is invented and labelled so. It ends with what the comparison cannot say.
+time is changed. Every assumption is invented and labelled so, and every low and high is a case where each
+bus can still fill up overnight (the notebook stops if not). It ends with what the comparison cannot say.
 
     python tools/builders/build_ree3310_sprint5_notebook.py     then sync, badge, execute, check
 """
@@ -58,8 +59,9 @@ code("per_bus = x['miles'] * x['kwh_per_mile']",
 md("## What changes",
    "",
    "Now: every bus draws full power from 4 p.m. until it is full. Later: the same energy, spread evenly "
-   "from 10 p.m. to 6 a.m."),
-code("full = x['buses'] * x['charger_kw']                      # all the buses at once, kW",
+   "from 10 p.m. to 6 a.m. The first line checks that a bus can fill up in those eight hours."),
+code("assert per_bus <= 8 * x['charger_kw'], 'a bus cannot fill up overnight'",
+     "full = x['buses'] * x['charger_kw']                      # all the buses at once, kW",
      "after = np.clip(energy - full * np.arange(24), 0, full)   # hour by hour after plugging in",
      "now = building + np.roll(after, 16)",
      "later = building + np.where((hour >= 22) | (hour < 6), energy / 8, 0)",
@@ -67,21 +69,21 @@ code("full = x['buses'] * x['charger_kw']                      # all the buses a
 md("## Look at it",
    "",
    "What do the two shapes have in common?"),
-code("# alt: two step lines of the depot's hourly load. Charging now makes a tall block from 4 to 10 p.m.",
-     "# Charging later makes a lower, longer block from 10 p.m. to 6 a.m.",
+code("# alt: two step lines of the depot's load in each hour of one day, one for charging now and one",
+     "# for charging later.",
      "plt.figure(figsize=(9, 3.5))",
      "plt.step(hour, now, where='post', label='charge now')",
      "plt.step(hour, later, where='post', label='charge later', linestyle='--')",
      "plt.ylim(0)",
      "plt.xlabel('hour of the day')",
      "plt.ylabel('kW')",
-     "plt.title('Waiting lowers the highest hour of the day')",
+     "plt.title('The depot, hour by hour')",
      "plt.legend()",
      "plt.show()"),
 md("## Cost and emissions",
    "",
    "Prices are invented. The emissions rate is the Texas average for 2024, from the Homework 9 table. "
-   "Diesel buses are there for scale."),
+   "The last two lines compare the buses alone, without the building, with the same miles on diesel."),
 code("grid = pd.read_csv('../../data/ree3310/state_power_2024.csv').query(\"state == 'TX'\")",
      "kg_per_mwh = 1000 * grid['co2_tons'].sum() / grid['mwh'].sum()",
      "",
@@ -92,9 +94,11 @@ code("grid = pd.read_csv('../../data/ree3310/state_power_2024.csv').query(\"stat
      "                       'CO2, tons': kwh / 1000 * kg_per_mwh / 1000}).T",
      "result['difference'] = result['later'] - result['now']",
      "diesel_tons = x['buses'] * x['miles'] / x['diesel_mpg'] * x['days'] * 10.21 / 1000",
-     "print(f'the same miles on diesel: {diesel_tons:.0f} tons of CO2 a month')",
+     "bus_tons = energy * x['days'] / 1000 * kg_per_mwh / 1000",
+     "print(f'buses only, electric: {bus_tons:.1f} tons of CO2 a month')",
+     "print(f'buses only, diesel:   {diesel_tons:.1f} tons of CO2 a month')",
      "result.round(1)"),
-md("The CO2 did not move at all. Is that true, or is it something about the table we used?"),
+md("Look at the difference in the CO2 row. Is that about the buses, or about the table we used?"),
 md("## What would have to be true?",
    "",
    "The software costs 1,500 dollars a month. How low could the demand charge go before waiting stops "
@@ -105,9 +109,10 @@ code("SOFTWARE = 1500",
 md("## Now the streamlined version: change one thing at a time",
    "",
    "The same comparison as a function, checked against the steps. How much the director saves each month if one assumption goes to its low or high value and the rest "
-   "stay put. Which rows matter?"),
+   "stay put. In which cases would the software still pay for itself?"),
 code("def saving(v):",
      "    each = v['miles'] * v['kwh_per_mile']",
+     "    assert each <= 8 * v['charger_kw'], 'a bus cannot fill up overnight'",
      "    total, full = v['buses'] * each, v['buses'] * v['charger_kw']",
      "    after = [min(max(total - full * i, 0), full) for i in range(24)]",
      "    a = building + np.roll(after, 16)",

@@ -6,7 +6,10 @@
 Electricity and fuel burned: US Energy Information Administration, Form EIA-923, final 2024 file,
 sheet "Page 1 Generation and Fuel Data". CO2 is CALCULATED here, not measured: the heat in the fuel
 burned to make electricity times the standard factor for that fuel (kilograms of CO2 per million
-Btu, 40 CFR Part 98, Table C-1). Biomass counts as zero, and so do fuels the form does not name.
+Btu, 40 CFR Part 98, Table C-1, checked on ecfr.gov against the table as of January 2026). Biomass counts
+as zero, and so do fuels the form does not name. Five fuel codes are not in the table and borrow a factor:
+refined coal (RC), waste coal (WC), coal synfuel (SC) and gas made from coal (SGC) use bituminous coal's, and
+gas made from petroleum coke (SGP) uses petroleum coke's.
 CO2 only: no methane leaks, no plant construction.
 
 One row is one state and one fuel. Pumped storage and batteries are inside `hydro` and `other`, and
@@ -24,7 +27,7 @@ FUELS = {"COL": "coal", "WOC": "coal", "NG": "gas", "DFO": "oil", "RFO": "oil", 
          "NUC": "nuclear", "WND": "wind", "SUN": "solar", "HYC": "hydro", "HPS": "hydro"}
 KG_PER_MMBTU = {"ANT": 103.69, "BIT": 93.28, "SUB": 97.17, "LIG": 97.72, "RC": 93.28, "WC": 93.28, "SGC": 93.28,
                 "SC": 93.28, "NG": 53.06, "DFO": 73.96, "RFO": 75.10, "PC": 102.41, "SGP": 102.41, "JF": 72.22,
-                "KER": 75.20, "WO": 74.00, "PG": 61.71, "BFG": 274.32, "OG": 59.00, "TDF": 85.97, "MSN": 90.70}
+                "KER": 75.20, "WO": 74.00, "PG": 61.46, "BFG": 274.32, "OG": 59.00, "TDF": 85.97, "MSN": 90.70}
 
 
 def main(folder):

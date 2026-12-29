@@ -4,7 +4,8 @@
 REE 3310 Homework 5, "One Chart, One Reader": a team rebuilds a chart it already made for one named
 reader.
 
-THE DESIGN. The worked chart is the country's cast-iron pipe from Homework 1's table, drawn twice. The
+THE DESIGN. The worked chart is New Jersey's cast-iron pipe from Homework 1's table, drawn twice: one
+state, because the worked reader is deciding about their own street. The
 team then brings its own chart, so there is no shared right answer. What can be checked is whether the
 number in the title can be found in the data: `key_number` is calculated in the notebook, and
 `headline` has to contain it. The rest is read by the instructor.
@@ -51,19 +52,20 @@ from esm.tolerance import AGREEMENT_RTOL, relative
 """),
 md("## A chart for ourselves",
    "",
-   "Every kind of pipe in the country, every year. What is it good for? What would a homeowner make of it?"),
+   "Every kind of pipe in New Jersey, every year. What is it good for? What would a homeowner make of it?"),
 code("""
-# alt: line chart of miles of pipe in the United States from 2010 to 2024 with four lines: total,
-# plastic, cast iron and bare steel. The last two lie almost on the axis.
+# alt: line chart of miles of gas pipe in New Jersey from 2010 to 2024 with four lines: total,
+# plastic, cast iron and bare steel. The last two are close to the axis.
 d = pd.read_csv('../../data/ree3310/gas_pipelines.csv')
+d = d[d['state'] == 'NJ']
 kinds = ['miles_total', 'miles_plastic', 'miles_cast_iron', 'miles_bare_steel']
 by_year = d.groupby('year')[kinds].sum()
-by_year.plot(figsize=(9, 4), title='US miles by material')
+by_year.plot(figsize=(9, 4), title='NJ miles by material')
 plt.show()
 """),
 md("## Name the reader",
    "",
-   "Say who, and what they have to decide. Here: the chair of a neighborhood group in an old part of a city, "
+   "Say who, and what they have to decide. Here: the chair of a neighborhood group in an old part of Newark, "
    "who has been told the gas company will dig up the street and wants to know whether to object. What do "
    "they already know? What would they not care about?"),
 code("""
@@ -75,20 +77,19 @@ md("## Rebuild it",
    "",
    "Compare the two charts. List every difference you can find. Which one mattered most for this reader?"),
 code("""
-# alt: line chart of cast-iron gas pipe in the United States, falling steadily from 2010 to 2024. The
+# alt: line chart of cast-iron gas pipe in New Jersey, falling steadily from 2010 to 2024. The
 # first and last values are written on the line and the title states the drop.
 fig, ax = plt.subplots(figsize=(9, 4.5))
 ax.plot(iron.index, iron, color='#DE6B1A', lw=3)
-for year in (2010, 2024):
-    ax.annotate(f'{iron[year]:,.0f} miles', (year, iron[year]), xytext=(0, 10),
-                textcoords='offset points', ha='center', fontsize=12)
-ax.set_title(f'The oldest gas pipe is being replaced: {fell:.0f}% is gone since 2010', loc='left',
-             fontsize=15, fontweight='bold')
+ax.text(2010, iron[2010] + 200, f'{iron[2010]:,.0f} miles', ha='center', fontsize=12)
+ax.text(2024, iron[2024] + 450, f'{iron[2024]:,.0f} miles', ha='center', fontsize=12)
+ax.set_title(f'New Jersey is replacing its oldest gas pipe: {fell:.0f}% is gone since 2010',
+             loc='left', fontsize=15, fontweight='bold')
 ax.set_ylim(0, iron.max() * 1.15)
 ax.set_xlim(2009, 2025)
 ax.set_yticks([])
 ax.spines[['top', 'right', 'left']].set_visible(False)
-ax.annotate('Cast-iron pipe under streets in the United States. Source: PHMSA annual reports.',
+ax.annotate('Cast-iron gas pipe under New Jersey streets. Source: PHMSA annual reports.',
             (0, -0.14), xycoords='axes fraction', fontsize=10)
 fig.tight_layout()
 plt.show()

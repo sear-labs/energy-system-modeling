@@ -3,7 +3,10 @@
 
 REE 3310 Homework 6, "A Small Dashboard": one HTML file, one or two charts, one control.
 
-THE DESIGN. The worked page is built in four small steps on the gas pipeline table, with regions, so
+THE DESIGN. The worked page has to pass the ten-second test it sets: the answer is a sentence above the
+chart, every region is drawn in gray and the chosen one in color. The four menu choices are written out,
+and the loop that makes them comes last. It is saved with `write_html`, as on the slides, and the words
+are then put around the chart. It is built on the gas pipeline table, with regions, so
 no state's homework answer is on it. The team builds its own from its own Sprint 1 or 2 data. The last
 part opens the team's file and reports what is in it (charts, menu or slider, a source line, size), so
 the instructor's check and the team's check are the same one.
@@ -66,52 +69,72 @@ rate.tail(3).round(1)
 """),
 md("## One chart",
    "",
-   "`add_scatter` adds one line. Hover over a point to read it. What does hovering let you leave off the "
-   "chart?"),
+   "Four lines, one color. `add_scatter` adds a line, and hovering over a point reads it. What does the gray "
+   "do for the reader that four colors would not?"),
 code("""
-# alt: line chart of leaks repaired per 100 miles of pipe each year for one region.
-regions = list(rate.columns)
+# alt: line chart of gas leaks repaired per 100 miles of pipe each year in four regions. Three lines
+# are gray and the South is blue.
+BLUE, GRAY = '#0064B1', '#B9C1C8'
 page = go.Figure()
-for r in regions:
-    page.add_scatter(x=rate.index, y=rate[r], name=r, mode='lines+markers', line_color='#0064B1',
-                     visible=(r == regions[0]), hovertemplate='%{x}: %{y:.0f} leaks<extra></extra>')
-page.update_layout(title=f'Leaks repaired for every 100 miles of gas pipe: {regions[0]}',
-                   template='simple_white', showlegend=False)
-page.update_yaxes(title='leaks per 100 miles', range=[0, rate.max().max() * 1.1])
-print(len(page.data), 'lines, one showing')
+page.add_scatter(x=rate.index, y=rate['Midwest'], name='Midwest', line_color=GRAY)
+page.add_scatter(x=rate.index, y=rate['Northeast'], name='Northeast', line_color=GRAY)
+page.add_scatter(x=rate.index, y=rate['South'], name='South', line_color=BLUE)
+page.add_scatter(x=rate.index, y=rate['West'], name='West', line_color=GRAY)
+page.update_traces(mode='lines', line_width=3, hovertemplate='%{x}: %{y:.0f} leaks')
+page.update_layout(title='South: leaks repaired per 100 miles', title_font_size=16, height=420,
+                   template='simple_white', showlegend=False, margin=dict(l=40, r=15, t=110, b=40))
+page.update_yaxes(rangemode='tozero')
+page.show()
 """),
 md("## One control",
    "",
-   "Each choice in the menu says which lines to show and what the title becomes. The vertical axis stays the "
-   "same for every region. What would go wrong if it did not?"),
+   "Each choice in the menu gives four colors, one for each line, and a new title. Read two of them side by "
+   "side. What would a fifth region need?"),
 code("""
-# alt: line chart of leaks repaired per 100 miles of pipe by year for one region, with a menu to
-# choose the region. It opens on the first region in the list.
-menu = []
-for r in regions:
-    show = [other == r for other in regions]
-    title = f'Leaks repaired for every 100 miles of gas pipe: {r}'
-    menu.append(dict(label=r, method='update', args=[{'visible': show}, {'title.text': title}]))
-page.update_layout(updatemenus=[dict(buttons=menu, x=1, xanchor='right', y=1.18)])
-print([m['label'] for m in menu])
+# alt: the same line chart with a menu above it to choose which region is blue. It opens on the South.
+words = ': leaks repaired per 100 miles'
+menu = [
+    dict(label='Midwest', method='update',
+         args=[{'line.color': [BLUE, GRAY, GRAY, GRAY]}, {'title.text': 'Midwest' + words}]),
+    dict(label='Northeast', method='update',
+         args=[{'line.color': [GRAY, BLUE, GRAY, GRAY]}, {'title.text': 'Northeast' + words}]),
+    dict(label='South', method='update',
+         args=[{'line.color': [GRAY, GRAY, BLUE, GRAY]}, {'title.text': 'South' + words}]),
+    dict(label='West', method='update',
+         args=[{'line.color': [GRAY, GRAY, GRAY, BLUE]}, {'title.text': 'West' + words}]),
+]
+page.update_layout(updatemenus=[dict(buttons=menu, active=2, x=0, xanchor='left', y=1.02, yanchor='bottom')])
+page.show()
 """),
 md("## One file",
    "",
-   "A question at the top, the source at the bottom, and the chart between them. In Colab, open the folder "
-   "icon on the left, find `example.html` in `energy-system-modeling/notebooks/ree3310`, download it and "
-   "double-click it."),
+   "`write_html` saves the chart and everything it needs. In Colab, open the folder icon on the left, find "
+   "`example.html` in `energy-system-modeling/notebooks/ree3310`, download it and double-click it. What does "
+   "a stranger still not know?"),
 code("""
-question = 'Where do gas pipes leak most?'
-note = 'Choose a region.'
+page.write_html('example.html', div_id='chart')
+with open('example.html', encoding='utf-8') as f:
+    saved = f.read()
+print(f'example.html, {len(saved) / 1e6:.1f} MB')
+"""),
+md("## The words around it",
+   "",
+   "A question, one sentence with a number in it, and the source. The first line below makes the page fit a "
+   "phone. Open the file again and give it ten seconds. What do you know now?"),
+code("""
+top = rate.loc[2024].idxmax()
+question = 'Where are gas leaks repaired most often?'
+answer = f'In 2024 it was the {top}: {rate.loc[2024, top]:.0f} repairs for every 100 miles of pipe.'
 source = 'PHMSA gas distribution annual reports, 2010 to 2024.'
-chart = page.to_html(full_html=False, include_plotlyjs=True, div_id='chart')
-html = ('<html lang="en"><head><meta charset="utf-8">'
-        f'<title>{question}</title></head>'
-        '<body style="font-family:Arial;max-width:900px;margin:auto">'
-        f'<h1>{question}</h1><p>{note}</p>{chart}<p>Source: {source}</p></body></html>')
+
+html = saved.replace('<head>', '<head><meta name="viewport" content="width=device-width">', 1)
+html = html.replace('<html>', '<html lang="en">', 1)
+html = html.replace('<body>', '<body style="font-family:Arial;font-size:18px;max-width:900px;margin:auto;padding:0 12px">'
+                    f'<h1>{question}</h1><p>{answer} Choose a region to see its history.</p>', 1)
+html = html.replace('</body>', f'<p>Source: {source}</p></body>', 1)
 with open('example.html', 'w', encoding='utf-8') as f:
     f.write(html)
-print(f'example.html, {len(html) / 1e6:.1f} MB')
+print(answer)
 """),
 md("## Plan yours on paper",
    "",
@@ -157,17 +180,26 @@ tester_said = ''            # their words
 """),
 md("## Now the streamlined version",
    "",
-   "The page as a function, so your second dashboard takes one line. Checked against the steps above."),
+   "The menu and the words as two functions, so your second page takes a few lines. Both are checked against "
+   "the steps above."),
 code("""
-def page_html(figure, question, note, source):
-    chart = figure.to_html(full_html=False, include_plotlyjs=True, div_id='chart')
-    return ('<html lang="en"><head><meta charset="utf-8">'
-            f'<title>{question}</title></head>'
-            '<body style="font-family:Arial;max-width:900px;margin:auto">'
-            f'<h1>{question}</h1><p>{note}</p>{chart}<p>Source: {source}</p></body></html>')
+def choice(name, names, words):
+    colors = [BLUE if other == name else GRAY for other in names]
+    return dict(label=name, method='update', args=[{'line.color': colors}, {'title.text': name + words}])
 
-gap = relative(len(page_html(page, question, note, source)), len(html))
-assert gap < AGREEMENT_RTOL, 'the function and the steps disagree'
+def with_words(text, question, answer, source):
+    for old, new in [('<head>', '<head><meta name="viewport" content="width=device-width">'),
+                     ('<html>', '<html lang="en">'),
+                     ('<body>', '<body style="font-family:Arial;font-size:18px;max-width:900px;margin:auto;padding:0 12px">'
+                                f'<h1>{question}</h1><p>{answer}</p>'),
+                     ('</body>', f'<p>Source: {source}</p></body>')]:
+        text = text.replace(old, new, 1)
+    return text
+
+assert [choice(r, rate.columns, words) for r in rate.columns] == menu, 'the menus disagree'
+again = with_words(saved, question, answer + ' Choose a region to see its history.', source)
+gap = relative(len(again), len(html))
+assert gap < AGREEMENT_RTOL, 'the functions and the steps disagree'
 print('same page both ways')
 """),
 md("## Before you submit",

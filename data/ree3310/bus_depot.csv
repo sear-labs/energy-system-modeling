@@ -1,8 +1,8 @@
 assumption,low,base,high,unit
 buses,40,40,40,buses
-miles,40,60,80,miles per bus per day
+miles,40,60,75,miles per bus per day
 kwh_per_mile,1.5,2.0,2.5,kWh per mile
-charger_kw,11,19,19,kW per bus
+charger_kw,15,19,19,kW per bus
 days,22,22,22,days per month
 diesel_mpg,6,7,8,miles per gallon
 energy_price,0.08,0.08,0.08,dollars per kWh

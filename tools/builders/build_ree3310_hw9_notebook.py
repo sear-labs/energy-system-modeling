@@ -5,7 +5,8 @@ REE 3310 Homework 9, "Counting Emissions": the same 100,000 MWh a year in two st
 
 THE DESIGN. The country is worked; the team does two states of its own. The first answer uses the
 state's average rate. The second uses only the plants that burn something, because those are the ones
-that can turn up when somebody new arrives. The order of the two sites can change between the two
+that can turn up when somebody new arrives. It is a rough stand-in for the marginal rate, and says so: it
+averages every plant that burns something, not the ones with room. The order of the two sites can change between the two
 answers. The notebook asks which rate the question needs; it does not say.
 
 Blanks are None or an empty string, so Run All works as shipped. The last cell prints one line,
@@ -76,7 +77,8 @@ code("STATE_A = 'TX'              # change this",
 md("## Who turns up?",
    "",
    "The average counts every plant. But the wind does not blow harder because a factory opened. Suppose "
-   "only the plants that burn coal, gas or oil can make more. Here is the country again."),
+   "only the plants that burn coal, gas or oil can make more. Counting all of them is a rough stand-in: "
+   "nobody can say exactly which would run. Here is the country again."),
 code("BURNS = ['coal', 'gas', 'oil']",
      "burning = us.loc[BURNS]",
      "us_burn_rate = 1000 * burning['co2_tons'].sum() / burning['mwh'].sum()",

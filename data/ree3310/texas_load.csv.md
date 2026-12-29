@@ -3,7 +3,8 @@
     derived from    ERCOT Hourly Load Data Archives, native load, 2021-2025
     source URL      https://www.ercot.com/gridinfo/load/load_hist
     authors         Electric Reliability Council of Texas (ERCOT)
-    licence         published by ERCOT for public use; no licence stated on the page (check ERCOT's terms before wider reuse)
+    licence         public data; ERCOT Terms of Use, section 5 (https://www.ercot.com/help/terms), allow its raw public data to be
+                    redistributed. Do not use ERCOT's name or logo as branding.
     sha256          966addde807dd2003a8bdd177aeda9c4040d5b4e1468c50a77c4a596dd34ff00
     rows            43,824: one hour, eight weather zones and the total
 
