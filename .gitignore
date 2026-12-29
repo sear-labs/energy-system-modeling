@@ -153,3 +153,6 @@ desktop.ini
 
 # Written by a student run of notebooks/ree3310/hw1: their state, not a source file.
 my_state.csv
+
+# Pages the REE 3310 Sprint 3 notebooks write when they run
+notebooks/ree3310/*.html
