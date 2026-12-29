@@ -23,7 +23,7 @@ stay valid**, so paths do not move once published.
 | `src/esm/` | the package: one module per model, plus `data` and `tolerance` |
 | `data/raw/` | the authored instance tables both halves read (CC0) |
 | `data/vendor/` | third-party data, one sidecar each, under its own licence |
-| `data/ree3310/` | the REE 3310 homework table, federal pipeline reports, with its sidecar |
+| `data/ree3310/` | the REE 3310 homework tables, from federal pipeline reports, one sidecar each |
 | release | **`v0.1.0`** — the tag `esm.data` fetches tables from when no local copy exists |
 
 **Two notebooks stop partway on purpose.** Where the student must choose, the
@@ -161,6 +161,7 @@ repository so `data/` and `src/` are present, and moves into the notebook's fold
 | `21_material_requirements.ipynb` | Supply chains: sourcing and material reality | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/p5_storage_supply/21_material_requirements.ipynb) |
 | **`ree3310/`** | | |
 | `hw1_reading_a_dataset.ipynb` | Reading a Dataset | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw1_reading_a_dataset.ipynb) |
+| `hw2_joining_and_summarizing.ipynb` | Joining and Summarizing | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw2_joining_and_summarizing.ipynb) |
 
 <!-- NOTEBOOK-TABLE:END -->
 
@@ -170,7 +171,7 @@ repository so `data/` and `src/` are present, and moves into the notebook's fold
 src/esm/                  the package: one module per model, data loading, tolerances
 data/raw/                 authored instance tables, both halves read them (CC0)
 data/vendor/              third-party data, one sidecar per file
-data/ree3310/             REE 3310 homework data, with its sidecar
+data/ree3310/             REE 3310 homework data, one sidecar per file
 notebooks/
   p0_start/               start_here
   p1_foundations/         model_boundary, one_house_balance, energy_arithmetic
