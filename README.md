@@ -23,7 +23,7 @@ stay valid**, so paths do not move once published.
 | `src/esm/` | the package: one module per model, plus `data` and `tolerance` |
 | `data/raw/` | the authored instance tables both halves read (CC0) |
 | `data/vendor/` | third-party data, one sidecar each, under its own licence |
-| `data/ree3310/` | the REE 3310 tables, from federal pipeline and power plant reports, one sidecar each |
+| `data/ree3310/` | the REE 3310 tables: federal pipeline and power plant reports, ERCOT hourly load, and invented teaching data labeled as such, one sidecar each |
 | release | **`v0.1.0`** — the tag `esm.data` fetches tables from when no local copy exists |
 
 **Two notebooks stop partway on purpose.** Where the student must choose, the
@@ -160,9 +160,21 @@ repository so `data/` and `src/` are present, and moves into the notebook's fold
 | `19_battery_day.ipynb` | What a battery is worth: one day, three questions | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/p5_storage_supply/19_battery_day.ipynb) |
 | `21_material_requirements.ipynb` | Supply chains: sourcing and material reality | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/p5_storage_supply/21_material_requirements.ipynb) |
 | **`ree3310/`** | | |
+| `hw10_reading_a_bill.ipynb` | Reading a Bill | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw10_reading_a_bill.ipynb) |
 | `hw1_reading_a_dataset.ipynb` | Reading a Dataset | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw1_reading_a_dataset.ipynb) |
 | `hw2_joining_and_summarizing.ipynb` | Joining and Summarizing | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw2_joining_and_summarizing.ipynb) |
+| `hw3_demand_patterns.ipynb` | Demand Patterns | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw3_demand_patterns.ipynb) |
+| `hw4_comparing_generators.ipynb` | Comparing Generators | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw4_comparing_generators.ipynb) |
+| `hw5_one_chart_one_reader.ipynb` | One Chart, One Reader | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw5_one_chart_one_reader.ipynb) |
+| `hw6_a_small_dashboard.ipynb` | A Small Dashboard | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw6_a_small_dashboard.ipynb) |
+| `hw7_energy_use_and_weather.ipynb` | Energy Use and Weather | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw7_energy_use_and_weather.ipynb) |
+| `hw8_sorting_high_users.ipynb` | Sorting High Users from Low | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw8_sorting_high_users.ipynb) |
+| `hw9_counting_emissions.ipynb` | Counting Emissions | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/hw9_counting_emissions.ipynb) |
 | `sprint1_example.ipynb` | From a Table to a Finding | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/sprint1_example.ipynb) |
+| `sprint2_example.ipynb` | Two Methods, One Question | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/sprint2_example.ipynb) |
+| `sprint3_example.ipynb` | From a Finding to a Story | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/sprint3_example.ipynb) |
+| `sprint4_example.ipynb` | Did It Work, or Was It the Weather? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/sprint4_example.ipynb) |
+| `sprint5_example.ipynb` | Charge Now or Charge Later? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sear-labs/energy-system-modeling/blob/main/notebooks/ree3310/sprint5_example.ipynb) |
 
 <!-- NOTEBOOK-TABLE:END -->
 

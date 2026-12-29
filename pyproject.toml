@@ -61,6 +61,7 @@ notebooks = [
     "matplotlib>=3.9,<4",
     "plotly>=6,<8",
     "ipywidgets>=8,<9",
+    "scikit-learn>=1.5,<2",      # ree3310/hw8 only
 ]
 dev = [
     "pytest>=8,<10",

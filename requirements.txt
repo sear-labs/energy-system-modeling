@@ -42,6 +42,9 @@ requests>=2.31,<3
 # numpy 2.5.3; that notebook runs on its own kernel, esm-ar6, and its resolved
 # set is requirements-lock-ar6.txt. Tested 2026-12-11.
 pyam-iamc>=4.1,<5
+# Logistic regression and a decision tree (ree3310/hw8 only). Not in the lock: that
+# notebook's saved outputs came from a separate environment with scikit-learn 1.7.2.
+scikit-learn>=1.5,<2
 
 # --- figures ---------------------------------------------------------------
 matplotlib>=3.9,<4
