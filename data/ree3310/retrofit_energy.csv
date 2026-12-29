@@ -1,0 +1,217 @@
+building,month,kwh
+City hall,2023-01,28770
+City hall,2023-02,27150
+City hall,2023-03,27710
+City hall,2023-04,27920
+City hall,2023-05,42610
+City hall,2023-06,53560
+City hall,2023-07,55970
+City hall,2023-08,57930
+City hall,2023-09,40160
+City hall,2023-10,34610
+City hall,2023-11,28720
+City hall,2023-12,29120
+City hall,2024-01,28750
+City hall,2024-02,26340
+City hall,2024-03,28150
+City hall,2024-04,30490
+City hall,2024-05,36420
+City hall,2024-06,51790
+City hall,2024-07,58300
+City hall,2024-08,57700
+City hall,2024-09,36980
+City hall,2024-10,32060
+City hall,2024-11,26410
+City hall,2024-12,29650
+City hall,2025-01,24290
+City hall,2025-02,22780
+City hall,2025-03,23870
+City hall,2025-04,26260
+City hall,2025-05,33120
+City hall,2025-06,43540
+City hall,2025-07,45720
+City hall,2025-08,40740
+City hall,2025-09,32780
+City hall,2025-10,26040
+City hall,2025-11,23300
+City hall,2025-12,24370
+Community college,2023-01,65750
+Community college,2023-02,60340
+Community college,2023-03,60260
+Community college,2023-04,60460
+Community college,2023-05,78270
+Community college,2023-06,103940
+Community college,2023-07,104610
+Community college,2023-08,111610
+Community college,2023-09,79610
+Community college,2023-10,71440
+Community college,2023-11,61330
+Community college,2023-12,63310
+Community college,2024-01,68720
+Community college,2024-02,57810
+Community college,2024-03,60610
+Community college,2024-04,62570
+Community college,2024-05,73670
+Community college,2024-06,101780
+Community college,2024-07,114220
+Community college,2024-08,107550
+Community college,2024-09,70110
+Community college,2024-10,67720
+Community college,2024-11,57690
+Community college,2024-12,66600
+Community college,2025-01,57020
+Community college,2025-02,57580
+Community college,2025-03,58250
+Community college,2025-04,56840
+Community college,2025-05,72620
+Community college,2025-06,94680
+Community college,2025-07,95550
+Community college,2025-08,88550
+Community college,2025-09,64580
+Community college,2025-10,59000
+Community college,2025-11,53120
+Community college,2025-12,59740
+Fire station,2023-01,9930
+Fire station,2023-02,9730
+Fire station,2023-03,7150
+Fire station,2023-04,7140
+Fire station,2023-05,9540
+Fire station,2023-06,12520
+Fire station,2023-07,13320
+Fire station,2023-08,13940
+Fire station,2023-09,10280
+Fire station,2023-10,8430
+Fire station,2023-11,6960
+Fire station,2023-12,9450
+Fire station,2024-01,10330
+Fire station,2024-02,8510
+Fire station,2024-03,7760
+Fire station,2024-04,7470
+Fire station,2024-05,9030
+Fire station,2024-06,12790
+Fire station,2024-07,14820
+Fire station,2024-08,13150
+Fire station,2024-09,9100
+Fire station,2024-10,8030
+Fire station,2024-11,6780
+Fire station,2024-12,10020
+Fire station,2025-01,9240
+Fire station,2025-02,8840
+Fire station,2025-03,8640
+Fire station,2025-04,7350
+Fire station,2025-05,9180
+Fire station,2025-06,11670
+Fire station,2025-07,12440
+Fire station,2025-08,11630
+Fire station,2025-09,8690
+Fire station,2025-10,7090
+Fire station,2025-11,6920
+Fire station,2025-12,9170
+Hotel,2023-01,54970
+Hotel,2023-02,50130
+Hotel,2023-03,50220
+Hotel,2023-04,51680
+Hotel,2023-05,63480
+Hotel,2023-06,86050
+Hotel,2023-07,91500
+Hotel,2023-08,94460
+Hotel,2023-09,67720
+Hotel,2023-10,64810
+Hotel,2023-11,50580
+Hotel,2023-12,58650
+Hotel,2024-01,56710
+Hotel,2024-02,47620
+Hotel,2024-03,51940
+Hotel,2024-04,51990
+Hotel,2024-05,59440
+Hotel,2024-06,88170
+Hotel,2024-07,102050
+Hotel,2024-08,89800
+Hotel,2024-09,61770
+Hotel,2024-10,58580
+Hotel,2024-11,47350
+Hotel,2024-12,55580
+Hotel,2025-01,43050
+Hotel,2025-02,43700
+Hotel,2025-03,44260
+Hotel,2025-04,45890
+Hotel,2025-05,58000
+Hotel,2025-06,73690
+Hotel,2025-07,82670
+Hotel,2025-08,71150
+Hotel,2025-09,56900
+Hotel,2025-10,46320
+Hotel,2025-11,40810
+Hotel,2025-12,44780
+Middle school,2023-01,44990
+Middle school,2023-02,40070
+Middle school,2023-03,40000
+Middle school,2023-04,41350
+Middle school,2023-05,54650
+Middle school,2023-06,27690
+Middle school,2023-07,29690
+Middle school,2023-08,79100
+Middle school,2023-09,58140
+Middle school,2023-10,48450
+Middle school,2023-11,36970
+Middle school,2023-12,40600
+Middle school,2024-01,43650
+Middle school,2024-02,38050
+Middle school,2024-03,39920
+Middle school,2024-04,42990
+Middle school,2024-05,47850
+Middle school,2024-06,27890
+Middle school,2024-07,32430
+Middle school,2024-08,75020
+Middle school,2024-09,47610
+Middle school,2024-10,46150
+Middle school,2024-11,36870
+Middle school,2024-12,43680
+Middle school,2025-01,36910
+Middle school,2025-02,32430
+Middle school,2025-03,34530
+Middle school,2025-04,39350
+Middle school,2025-05,47930
+Middle school,2025-06,22740
+Middle school,2025-07,25720
+Middle school,2025-08,63560
+Middle school,2025-09,46330
+Middle school,2025-10,36800
+Middle school,2025-11,35200
+Middle school,2025-12,37510
+Warehouse,2023-01,18210
+Warehouse,2023-02,17140
+Warehouse,2023-03,19680
+Warehouse,2023-04,20600
+Warehouse,2023-05,22660
+Warehouse,2023-06,23800
+Warehouse,2023-07,23770
+Warehouse,2023-08,25940
+Warehouse,2023-09,18790
+Warehouse,2023-10,20300
+Warehouse,2023-11,17100
+Warehouse,2023-12,19040
+Warehouse,2024-01,18430
+Warehouse,2024-02,16550
+Warehouse,2024-03,18470
+Warehouse,2024-04,19080
+Warehouse,2024-05,21340
+Warehouse,2024-06,24890
+Warehouse,2024-07,24340
+Warehouse,2024-08,24240
+Warehouse,2024-09,20330
+Warehouse,2024-10,21300
+Warehouse,2024-11,17960
+Warehouse,2024-12,18650
+Warehouse,2025-01,15310
+Warehouse,2025-02,13610
+Warehouse,2025-03,14460
+Warehouse,2025-04,15090
+Warehouse,2025-05,17170
+Warehouse,2025-06,18610
+Warehouse,2025-07,19650
+Warehouse,2025-08,20340
+Warehouse,2025-09,15810
+Warehouse,2025-10,15160
+Warehouse,2025-11,13950
+Warehouse,2025-12,16150
