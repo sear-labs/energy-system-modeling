@@ -150,3 +150,6 @@ desktop.ini
 #     package read. Part 4: nothing else can prove the two sides agree.
 #   data/vendor/*         -- third-party data, each with a licence sidecar.
 # ---------------------------------------------------------------------------
+
+# Written by a student run of notebooks/ree3310/hw1: their state, not a source file.
+my_state.csv
